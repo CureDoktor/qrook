@@ -102,15 +102,15 @@ export function ShopView({ gender = "all", title, eyebrow, intro }: { gender?: "
           {list.length === 0 ? (
             <EmptyState title="Nothing matches, yet." body="No garments match the selected filters. Adjust or clear them to see the full collection." action={<button className="btn btn-ghost btn-sm" onClick={() => setF(empty(gender))}>Clear filters</button>} />
           ) : (
-            <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5">
               <AnimatePresence mode="popLayout" initial={false}>
-                {list.map((p, i) => (
-                  <motion.div key={p.slug} layout initial={{ opacity: 0, y: 14, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE_OUT, delay: i * 0.05 } }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.16 } }}>
+                {list.map((p) => (
+                  <motion.div key={p.slug} layout="position" initial={{ opacity: 0, scale: 0.98, filter: "blur(4px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.24, ease: EASE_OUT } }} exit={{ opacity: 0, scale: 0.98, filter: "blur(2px)", transition: { duration: 0.14, ease: EASE_OUT } }} transition={{ layout: { duration: 0.3, ease: EASE_OUT } }}>
                     <ProductCard product={p} />
                   </motion.div>
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </div>
           )}
         </div>
       </div>

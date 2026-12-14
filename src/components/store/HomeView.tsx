@@ -89,21 +89,22 @@ function Collection() {
         </Reveal>
         <Segmented value={f} onChange={setF} options={[{ value: "all", label: "All" }, { value: "men", label: "Men" }, { value: "women", label: "Women" }]} />
       </div>
-      <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-5">
         <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((p, i) => (
+          {list.map((p) => (
             <motion.div
               key={p.slug}
-              layout
-              initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE_OUT, delay: i * 0.05 } }}
-              exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
+              layout="position"
+              initial={{ opacity: 0, scale: 0.98, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.24, ease: EASE_OUT } }}
+              exit={{ opacity: 0, scale: 0.98, filter: "blur(2px)", transition: { duration: 0.14, ease: EASE_OUT } }}
+              transition={{ layout: { duration: 0.3, ease: EASE_OUT } }}
             >
               <ProductCard product={p} />
             </motion.div>
           ))}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </section>
   );
 }

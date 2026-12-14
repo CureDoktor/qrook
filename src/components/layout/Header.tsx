@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { useDirection } from "@/components/ui/useDirection";
 import { ShoppingBag, User, Menu, X } from "lucide-react";
 import { Lockup, QSymbol } from "@/components/brand/Symbol";
 import { useStore } from "@/lib/store";
@@ -24,17 +25,28 @@ export function BagButton({ className }: { className?: string }) {
   const count = useStore((s) => s.bag.reduce((a, b) => a + b.qty, 0));
   const hydrated = useStore((s) => s.hydrated);
   const setOpen = useStore((s) => s.setBagOpen);
+  // Numbers roll up when the bag grows and down when it shrinks; the icon nudges once on add.
+  const { dir, grew } = useDirection(count);
+  const bump = hydrated && grew;
   return (
     <button onClick={() => setOpen(true)} aria-label={`Shopping bag, ${hydrated ? count : 0} items`} className={cn("relative flex items-center gap-2 p-2", className)}>
-      <ShoppingBag size={17} strokeWidth={1.4} />
-      <AnimatePresence initial={false} mode="popLayout">
+      <motion.span key={hydrated ? count : 0} className="flex" animate={bump ? { scale: [1, 1.14, 1] } : { scale: 1 }} transition={{ duration: 0.32, ease: EASE_OUT }}>
+        <ShoppingBag size={17} strokeWidth={1.4} />
+      </motion.span>
+      <AnimatePresence initial={false} mode="popLayout" custom={dir}>
         {hydrated && count > 0 && (
           <motion.span
             key={count}
-            initial={{ opacity: 0, y: -6, filter: "blur(2px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: 6 }}
-            transition={{ duration: 0.25, ease: EASE_OUT }}
+            custom={dir}
+            variants={{
+              enter: (d: number) => ({ opacity: 0, y: 7 * d, filter: "blur(2px)" }),
+              center: { opacity: 1, y: 0, filter: "blur(0px)" },
+              exit: (d: number) => ({ opacity: 0, y: -7 * d, filter: "blur(2px)" }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.2, ease: EASE_OUT }}
             className="tabular text-[11px]"
           >
             {count}
@@ -106,16 +118,16 @@ export function Header() {
           <motion.div
             className="fixed inset-0 top-16 z-40 flex flex-col bg-obsidian md:hidden"
             initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)", transition: { duration: 0.5, ease: EASE_DRAWER } }}
-            exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)", transition: { duration: 0.3, ease: EASE_DRAWER } }}
+            animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)", transition: { duration: 0.42, ease: EASE_DRAWER } }}
+            exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)", transition: { duration: 0.24, ease: EASE_DRAWER } }}
           >
             <nav className="wrap flex flex-1 flex-col gap-1 pt-10" aria-label="Mobile">
               {[...LEFT, { href: "/shop", label: "Shop all" }, { href: "/gifts", label: "Gifts" }, ...RIGHT, { href: "/how-it-works", label: "How it works" }].map((l, i) => (
-                <motion.div key={l.href} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.5, ease: EASE_OUT }}>
+                <div key={l.href}>
                   <Link href={l.href} className="display block py-2 text-[34px]">
                     {l.label}
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </nav>
             <div className="wrap flex items-center justify-between border-t border-line py-6 text-[11px] uppercase tracking-[0.2em] text-silver">

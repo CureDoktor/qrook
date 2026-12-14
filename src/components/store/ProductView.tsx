@@ -12,7 +12,7 @@ import { QuantitySelector, SizeSelector, Swatch, Reveal } from "@/components/ui/
 import { ProductCard } from "./ProductCard";
 import { useStore } from "@/lib/store";
 import { cn, eur } from "@/lib/utils";
-import { EASE_OUT } from "@/components/ui/motion";
+import { EASE_IN_OUT, EASE_OUT } from "@/components/ui/motion";
 
 const VIEWS = ["Front", "Back", "Embroidery", "QR detail", "Fabric", "Lifestyle"] as const;
 
@@ -271,7 +271,7 @@ export function ProductView({ slug }: { slug: string }) {
                   </button>
                   <AnimatePresence initial={false}>
                     {open === s.k && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="overflow-hidden">
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_IN_OUT }} className="overflow-hidden">
                         <div className="pb-6">{s.c}</div>
                       </motion.div>
                     )}

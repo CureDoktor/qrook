@@ -24,3 +24,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Motion · Recharts · Zust
 - Internal admin: `/admin`
 
 The branded QR codes are decorative design concepts and are not production-scannable.
+
+## Motion
+
+Animations follow Emil Kowalski's rules. His skills ([emilkowalski/skills](https://github.com/emilkowalski/skills), MIT) are vendored in `.claude/skills/` so any Claude Code session in this repo uses them. Use `/review-animations` or `/improve-animations` before you ship motion changes. Shared curves, durations and the stagger helper live in `src/components/ui/motion.ts`.

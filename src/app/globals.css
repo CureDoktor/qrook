@@ -233,13 +233,34 @@
   }
 }
 
+/* Reduced motion = fewer, gentler animations, not zero (Emil Kowalski).
+   Motion components are handled by <MotionConfig reducedMotion="user">, which drops
+   transforms and keeps opacity. Here we drop CSS movement but keep colour/opacity feedback. */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+  .btn:active,
+  [class*="active:scale"]:active,
+  [class*="group-hover:scale"],
+  [class*="hover:scale"] {
+    transform: none !important;
+  }
+  .animate-pulse {
+    animation: none !important;
+  }
+}
+
+/* iOS zooms the page when a focused input is under 16px. Keep 16px on touch devices. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

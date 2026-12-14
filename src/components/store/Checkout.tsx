@@ -9,7 +9,7 @@ import { useStore, bagTotals, useUser } from "@/lib/store";
 import { SHIPPING_OPTIONS, getProduct } from "@/lib/catalog";
 import { Garment } from "@/components/brand/Garment";
 import { Field, PrototypeNote, Spinner } from "@/components/ui/bits";
-import { EASE_OUT } from "@/components/ui/motion";
+import { EASE_IN_OUT, EASE_OUT } from "@/components/ui/motion";
 import { cn, eur } from "@/lib/utils";
 import { unitSummary } from "./bagUtils";
 import type { Order } from "@/lib/types";
@@ -110,7 +110,7 @@ export function Checkout() {
                 {i < step && summary[i] && <p className="-mt-2 truncate pb-5 pl-9 text-[13px] text-silver">{summary[i]}</p>}
                 <AnimatePresence initial={false}>
                   {i === step && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE_OUT }} className="overflow-hidden">
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_IN_OUT }} className="overflow-hidden">
                       <div className="pb-8 pl-0 sm:pl-9">
                         {i === 0 && (
                           <div className="max-w-md">

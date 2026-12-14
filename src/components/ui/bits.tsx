@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import type { GarmentStatus, Size } from "@/lib/types";
 import { SIZES } from "@/lib/types";
-import { EASE_OUT } from "./motion";
+import { DUR, EASE_OUT, waveDelay } from "./motion";
 import { QSymbol } from "@/components/brand/Symbol";
 
 export function Reveal({ children, className, delay = 0, y = 18, as = "div" }: { children: React.ReactNode; className?: string; delay?: number; y?: number; as?: "div" | "section" | "li" }) {
@@ -36,7 +36,7 @@ export function RevealText({ lines, className, delay = 0 }: { lines: string[]; c
             className="block"
             initial={{ y: "105%" }}
             animate={{ y: 0 }}
-            transition={{ duration: 1.1, ease: EASE_OUT, delay: delay + i * 0.09 }}
+            transition={{ duration: 1.1, ease: EASE_OUT, delay: delay + waveDelay(i, 0.1) }}
           >
             {l}
           </motion.span>
@@ -139,7 +139,7 @@ export function Spinner({ size = 14 }: { size?: number }) {
       aria-hidden
       className="inline-block"
       animate={{ rotate: 360 }}
-      transition={{ duration: 1.2, ease: "linear", repeat: Infinity }}
+      transition={{ duration: 0.8, ease: "linear", repeat: Infinity }}
       style={{ width: size, height: size }}
     >
       <QSymbol size={size} />
@@ -173,7 +173,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             value === o.value ? "text-obsidian" : "text-silver hover:text-ivory"
           )}
         >
-          {value === o.value && <motion.span layoutId={`seg-${options.map((x) => x.value).join("")}`} className="absolute inset-0 bg-ivory" transition={{ duration: 0.3, ease: EASE_OUT }} />}
+          {value === o.value && <motion.span layoutId={`seg-${options.map((x) => x.value).join("")}`} className="absolute inset-0 bg-ivory" transition={{ duration: DUR.indicator, ease: EASE_OUT }} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}

@@ -7,7 +7,7 @@ import type { Identity, IdentityDraft } from "@/lib/types";
 import { THEMES } from "@/lib/catalog";
 import { cn, detectDestination, domainOf, initials } from "@/lib/utils";
 import { QSymbol } from "@/components/brand/Symbol";
-import { EASE_OUT } from "@/components/ui/motion";
+import { EASE_OUT, waveDelay } from "@/components/ui/motion";
 
 export type IdentityLike = Pick<Identity, "displayName" | "bio" | "avatar" | "primaryUrl" | "primaryLabel" | "theme" | "accent" | "template"> & {
   links?: Identity["links"];
@@ -50,7 +50,7 @@ export function PublicIdentity({
   const name = identity.displayName || (minimal ? "" : "Your name");
   const item = (i: number) =>
     animate
-      ? { initial: { opacity: 0, y: 10, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: 0.6, ease: EASE_OUT, delay: 0.05 + i * 0.06 } }
+      ? { initial: { opacity: 0, y: 10, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: 0.5, ease: EASE_OUT, delay: 0.05 + waveDelay(i, 0.07) } }
       : {};
   const A = preview ? "span" : "a";
   const linkProps = (url: string) =>

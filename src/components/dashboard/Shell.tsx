@@ -4,13 +4,13 @@ import { useShallow } from "zustand/react/shallow";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { ChevronDown, LogOut, MoreHorizontal, X, Store, type LucideIcon } from "lucide-react";
 import { Lockup, QSymbol } from "@/components/brand/Symbol";
 import { useStore, useUser } from "@/lib/store";
 import { BagButton } from "@/components/layout/Header";
 import { cn } from "@/lib/utils";
-import { EASE_DRAWER, EASE_OUT } from "@/components/ui/motion";
+import { DUR, EASE_DRAWER, EASE_OUT, shouldDismiss } from "@/components/ui/motion";
 
 export interface NavItem {
   href: string;
@@ -67,6 +67,7 @@ export function DashboardShell({ title, nav, children, current, variant = "perso
   const logout = useStore((s) => s.logout);
   const router = useRouter();
   const [more, setMore] = useState(false);
+  const sheetDrag = useDragControls();
   const isActive = (n: NavItem) => (n.exact ? pathname === n.href : pathname === n.href || pathname.startsWith(n.href + "/"));
   const primary = nav.filter((n) => n.primary).slice(0, 4);
 
@@ -93,8 +94,8 @@ export function DashboardShell({ title, nav, children, current, variant = "perso
             const a = isActive(n);
             return (
               <Link key={n.href} href={n.href} aria-current={a ? "page" : undefined} className={cn("relative flex items-center gap-3 px-3 py-2.5 text-[13px] transition-colors duration-150", a ? "text-ivory" : "text-silver hover:text-ivory")}>
-                {a && <motion.span layoutId={`nav-${variant}`} className="absolute inset-0 bg-[#161616]" transition={{ duration: 0.3, ease: EASE_OUT }} />}
-                {a && <motion.span layoutId={`navbar-${variant}`} className="absolute left-0 top-2 bottom-2 w-px bg-champagne" transition={{ duration: 0.3, ease: EASE_OUT }} />}
+                {a && <motion.span layoutId={`nav-${variant}`} className="absolute inset-0 bg-[#161616]" transition={{ duration: 0.2, ease: EASE_OUT }} />}
+                {a && <motion.span layoutId={`navbar-${variant}`} className="absolute left-0 top-2 bottom-2 w-px bg-champagne" transition={{ duration: 0.2, ease: EASE_OUT }} />}
                 <n.icon size={15} strokeWidth={1.4} className="relative" />
                 <span className="relative">{n.label}</span>
               </Link>
@@ -145,8 +146,23 @@ export function DashboardShell({ title, nav, children, current, variant = "perso
         {more && (
           <div className="fixed inset-0 z-[60] lg:hidden">
             <motion.div className="absolute inset-0 bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMore(false)} />
-            <motion.div role="dialog" aria-label="More" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: 0.45, ease: EASE_DRAWER }} className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto border-t border-[#262626] bg-[#0f0f0f] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
-              <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-[#333]" />
+            <motion.div
+              role="dialog"
+              aria-label="More"
+              initial={{ y: "100%" }}
+              animate={{ y: 0, transition: { duration: DUR.drawer, ease: EASE_DRAWER } }}
+              exit={{ y: "100%", transition: { duration: 0.3, ease: EASE_DRAWER } }}
+              drag="y"
+              dragControls={sheetDrag}
+              dragListener={false}
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0.04, bottom: 1 }}
+              onDragEnd={(_, info) => { if (shouldDismiss(info.offset.y, info.velocity.y, 480)) setMore(false); }}
+              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto border-t border-[#262626] bg-[#0f0f0f] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]"
+            >
+              <div onPointerDown={(e) => sheetDrag.start(e)} className="-mx-5 -mt-5 mb-1 cursor-grab touch-none px-5 pb-4 pt-5 active:cursor-grabbing" aria-hidden>
+                <div className="mx-auto h-1 w-10 rounded-full bg-[#333]" />
+              </div>
               <div className="mb-4 flex items-center justify-between">
                 <p className="eyebrow">{title}</p>
                 <button aria-label="Close" onClick={() => setMore(false)} className="p-1 text-silver"><X size={16} /></button>

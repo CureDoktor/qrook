@@ -21,7 +21,7 @@ import { WardrobeCard } from "./WardrobeCard";
 import { AssignIdentity } from "./AssignIdentity";
 import { useMyGarments, useMyIdentities } from "./hooks";
 import { cn, domainOf, eur, fmtDate, fmtDateTime, num } from "@/lib/utils";
-import { EASE_OUT } from "@/components/ui/motion";
+import { EASE_IN_OUT, EASE_OUT, waveDelay } from "@/components/ui/motion";
 import type { Garment, Identity } from "@/lib/types";
 
 /* ---------------- Overview ---------------- */
@@ -576,7 +576,7 @@ export function OrderDetail({ id }: { id: string }) {
                   <span className={cn("relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] transition-colors duration-500", i <= stage ? "border-champagne bg-champagne text-obsidian" : "border-[#333] text-muted")}>{i + 1}</span>
                   {i < ORDER_STAGES.length - 1 && (
                     <span className="hidden h-px flex-1 bg-[#262626] sm:block">
-                      <motion.span className="block h-full bg-champagne" initial={{ width: 0 }} animate={{ width: i < stage ? "100%" : "0%" }} transition={{ duration: 0.6, delay: i * 0.08, ease: EASE_OUT }} />
+                      <motion.span className="block h-full origin-left bg-champagne" initial={{ scaleX: 0 }} animate={{ scaleX: i < stage ? 1 : 0 }} transition={{ duration: 0.5, delay: waveDelay(i, 0.06), ease: EASE_IN_OUT }} />
                     </span>
                   )}
                 </div>

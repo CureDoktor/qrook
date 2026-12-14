@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useDirection } from "@/components/ui/useDirection";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, Gift, ImagePlus, User as UserIcon, Sparkles, Clock, Layers, Trash2 } from "lucide-react";
 import { ACCENTS, GIFT_PRESENTATIONS, PRODUCTS, TEMPLATES, THEMES, getProduct } from "@/lib/catalog";
@@ -12,7 +13,7 @@ import { useStore, useUser } from "@/lib/store";
 import { Garment } from "@/components/brand/Garment";
 import { PhoneFrame, PublicIdentity, draftAsIdentity, type IdentityLike } from "@/components/identity/PublicIdentity";
 import { Field, PrototypeNote, QuantitySelector, SizeSelector, Swatch } from "@/components/ui/bits";
-import { EASE_OUT } from "@/components/ui/motion";
+import { EASE_IN_OUT, EASE_OUT } from "@/components/ui/motion";
 import { cn, detectDestination, eur, fileToDataUrl, validUrl } from "@/lib/utils";
 import { QSymbol } from "@/components/brand/Symbol";
 
@@ -163,6 +164,9 @@ export function Studio() {
 
   const stepsFor: Step[] = ownership === "gift" ? ["for", "gift", "done"] : mode === "new" ? ["for", "experience", "content", "done"] : ["for", "experience", "done"];
   const stepIndex = Math.max(0, stepsFor.indexOf(step));
+  // Direction follows the user's mental model: forward enters from the right, back from the left.
+  const pos = stepIndex * 100 + unitIdx;
+  const { dir } = useDirection(pos);
 
   return (
     <div className="min-h-dvh pt-16 md:pt-[72px]">
@@ -196,7 +200,7 @@ export function Studio() {
             <div className="mt-8 flex items-center gap-2" aria-hidden>
               {stepsFor.map((s, i) => (
                 <span key={s} className="h-[2px] flex-1 overflow-hidden bg-[#222]">
-                  <motion.span className="block h-full bg-ivory" initial={false} animate={{ width: i <= stepIndex ? "100%" : "0%" }} transition={{ duration: 0.5, ease: EASE_OUT }} />
+                  <motion.span className="block h-full origin-left bg-ivory" initial={false} animate={{ scaleX: i <= stepIndex ? 1 : 0 }} transition={{ duration: 0.4, ease: EASE_IN_OUT }} />
                 </span>
               ))}
             </div>
@@ -206,8 +210,20 @@ export function Studio() {
               </p>
             )}
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={step + unitIdx} initial={{ opacity: 0, y: 12, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)" }} transition={{ duration: 0.32, ease: EASE_OUT }} className="mt-10">
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div
+                key={step + unitIdx}
+                custom={dir}
+                variants={{
+                  enter: (d: number) => ({ opacity: 0, x: 20 * d, filter: "blur(4px)" }),
+                  center: { opacity: 1, x: 0, filter: "blur(0px)", transition: { duration: 0.26, ease: EASE_OUT } },
+                  exit: (d: number) => ({ opacity: 0, x: -12 * d, filter: "blur(4px)", transition: { duration: 0.12, ease: EASE_OUT } }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="mt-10"
+              >
                 {step === "for" && (
                   <section>
                     <h1 className="display text-4xl md:text-5xl">Who is this QROOK for?</h1>
@@ -269,7 +285,7 @@ export function Studio() {
                     )}
                     <AnimatePresence>
                       {mode === "existing" && user && (
-                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="overflow-hidden">
+                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE_IN_OUT }} className="overflow-hidden">
                           <div className="mt-4 grid gap-2">
                             {identities.map((i) => (
                               <button key={i.id} onClick={() => setExistingId(i.id)} className={cn("flex items-center justify-between border px-4 py-3 text-left transition-colors", existingId === i.id ? "border-champagne" : "border-[#252525] hover:border-[#444]")}>

@@ -2,9 +2,26 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { EASE_OUT, pop } from "./motion";
+import { DUR, EASE_DRAWER, EASE_OUT, pop } from "./motion";
+
+// On phones the modal is anchored to the bottom edge, so it should arrive from there (a sheet),
+// not scale from the centre. On larger screens it stays a centred modal (transform-origin: center).
+const mq = "(max-width: 639px)";
+const subscribe = (cb: () => void) => {
+  const m = window.matchMedia(mq);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+function useIsSheet() {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(mq).matches, () => false);
+}
+const sheetMotion = {
+  initial: { y: "100%" },
+  animate: { y: 0, transition: { duration: DUR.drawer, ease: EASE_DRAWER } },
+  exit: { y: "100%", transition: { duration: 0.28, ease: EASE_DRAWER } },
+};
 import { cn } from "@/lib/utils";
 
 export function Modal({
@@ -25,6 +42,7 @@ export function Modal({
   labelledBy?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const sheet = useIsSheet();
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -72,7 +90,7 @@ export function Modal({
             aria-modal="true"
             aria-label={title}
             aria-labelledby={labelledBy}
-            {...pop}
+            {...(sheet ? sheetMotion : pop)}
             className={cn(
               "relative max-h-[92dvh] w-full overflow-y-auto border border-[#262626] bg-[#111] p-6 sm:p-8",
               wide ? "sm:max-w-4xl" : "sm:max-w-lg",
