@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QROOK — interactive prototype
 
-## Getting Started
+Frontend-only prototype of QROOK, a premium connected fashion brand: garments with an embroidered symbol and a branded QR that opens a digital identity the owner controls.
 
-First, run the development server:
+Everything is simulated in the browser (mock data, magic-link sign-in, payments, production, analytics). State lives in `localStorage` and can be reset from the **Prototype** panel (bottom-left).
+
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Next.js (App Router) · TypeScript · Tailwind CSS · Motion · Recharts · Zustand · Lucide
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demo shortcuts
 
-## Learn More
+- Demo account: sign in at `/login` with “Use demo account” (Nikola)
+- Public scan pages: `/s/a8K2xP`, `/s/Am7Rq2`, `/s/sN4vT8`, `/s/uC9wE1`, `/s/pZ2nB6`, `/s/mD8xR4`, `/s/x0x0x0`
+- Gift activation codes: `QRK-7K4M-2P9X`, `QRK-3HTW-8C6V`
+- Company workspace: `/workspace/studio-north`
+- Internal admin: `/admin`
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The branded QR codes are decorative design concepts and are not production-scannable.
